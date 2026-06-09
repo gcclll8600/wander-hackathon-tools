@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>流浪教研二周年教育AI黑客松｜老师需求海报生成器</title>
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --card: #fffdf8;
+      --ink: #1f1f1f;
+      --muted: #6b655c;
+      --line: #ddd2bf;
+      --accent: #c95a32;
+      --accent-2: #214c3d;
+      --shadow: 0 18px 45px rgba(48, 35, 20, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(201, 90, 50, 0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(33, 76, 61, 0.1), transparent 30%),
+        var(--bg);
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 760px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 480px) minmax(320px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .panel .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .field .hint {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+      line-height: 1.6;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(201, 90, 50, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #efe6d8;
+      color: var(--ink);
+    }
+
+    .ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .status {
+      margin-top: 10px;
+      min-height: 22px;
+      color: var(--accent-2);
+      font-size: 13px;
+    }
+
+    .poster-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .poster {
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 4 / 5;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,250,242,0.98)),
+        var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .poster::before,
+    .poster::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(1px);
+      opacity: 0.18;
+    }
+
+    .poster::before {
+      width: 220px;
+      height: 220px;
+      background: var(--accent);
+      top: -60px;
+      right: -80px;
+    }
+
+    .poster::after {
+      width: 180px;
+      height: 180px;
+      background: var(--accent-2);
+      bottom: -70px;
+      left: -60px;
+    }
+
+    .poster-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      gap: 16px;
+    }
+
+    .poster-topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(201, 90, 50, 0.1);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 700;
+    }
+
+    .poster-title h3 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.25;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meta-item {
+      padding: 8px 12px;
+      background: rgba(33, 76, 61, 0.08);
+      border-radius: 999px;
+    }
+
+    .poster-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .poster-card {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(221, 210, 191, 0.9);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 102px;
+    }
+
+    .poster-card.wide {
+      grid-column: 1 / -1;
+      min-height: 112px;
+    }
+
+    .poster-card .label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .poster-card .value {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .poster-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      padding-top: 4px;
+    }
+
+    .poster-bottom .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .poster-bottom .contact {
+      text-align: right;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .poster-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid rgba(221, 210, 191, 0.9);
+      padding-top: 12px;
+    }
+
+    .poster-tips {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .poster {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 16px;
+      }
+
+      .poster {
+        padding: 18px;
+      }
+
+      .poster-title h3 {
+        font-size: 24px;
+      }
+
+      .poster-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .poster-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>老师需求海报生成器</h1>
+      <p>老师只需要回答几个关键问题，就能生成一张可直接发群、可用于组队的需求海报。第一轮先轻一点，先把真实问题讲清楚。</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>填写区</h2>
+        <p class="desc">先别想大系统。先说清楚你是谁、你在哪个场景里卡住了、这周最想先做出什么小东西。</p>
+
+        <div class="field">
+          <label for="name">1. 你怎么称呼</label>
+          <input id="name" maxlength="20" placeholder="例如：小南 / 董静 / K 老师" />
+        </div>
+
+        <div class="field">
+          <label for="role">2. 你的身份</label>
+          <input id="role" maxlength="24" placeholder="例如：初中心理老师 / 小学英语老师 / 家长" />
+        </div>
+
+        <div class="field">
+          <label for="track">3. 你的需求属于哪条赛道</label>
+          <select id="track">
+            <option value="A 赛道｜教师个人发展工具">A 赛道｜教师个人发展工具</option>
+            <option value="B 赛道｜教师工作流程工具">B 赛道｜教师工作流程工具</option>
+            <option value="C 赛道｜教学与学习支持工具" selected>C 赛道｜教学与学习支持工具</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="scene">4. 你的真实场景是什么</label>
+          <textarea id="scene" placeholder="例如：我在学校做心理支持，也会遇到很多 ADHD / ASD 孩子的课堂参与问题。"></textarea>
+          <span class="hint">一句到两句就够，越具体越容易找到队友。</span>
+        </div>
+
+        <div class="field">
+          <label for="pain">5. 你现在最卡的一个问题是什么</label>
+          <textarea id="pain" placeholder="例如：老师知道孩子状态不对，但很难把观察记录下来，也很难持续跟进。"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="prototype">6. 这周最想先做出什么小版本</label>
+          <textarea id="prototype" placeholder="例如：一个帮助老师记录学生状态信号、整理观察线索的小工具 demo。"></textarea>
+          <span class="hint">请写小版本，不写完整平台。</span>
+        </div>
+
+        <div class="field">
+          <label for="support">7. 你最希望招募什么样的搭子</label>
+          <input id="support" maxlength="40" placeholder="例如：懂表单工作流 / 会做网页 demo / 愿意一起收束需求的人" />
+        </div>
+
+        <div class="field">
+          <label for="contact">8. 你的联系方式</label>
+          <input id="contact" maxlength="32" placeholder="例如：微信 xxx / 飞书 xxx" />
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="downloadSvgBtn">下载海报 SVG</button>
+          <button class="secondary" id="copyTextBtn">复制海报文字</button>
+          <button class="ghost" id="resetBtn" type="button">清空重填</button>
+        </div>
+
+        <div class="status" id="status"></div>
+      </section>
+
+      <section class="poster-wrap">
+        <div class="poster" id="posterCanvas">
+          <div class="poster-inner">
+            <div class="poster-topline">
+              <span>流浪教研二周年教育AI黑客松</span>
+              <span class="badge">第一轮试运行</span>
+            </div>
+
+            <div class="poster-title">
+              <h3 id="posterHeadline">我想把一个真实教育问题，先做成一个可试用的小原型。</h3>
+              <div class="meta">
+                <span class="meta-item" id="posterName">未填写姓名</span>
+                <span class="meta-item" id="posterRole">未填写身份</span>
+                <span class="meta-item" id="posterTrack">C 赛道｜教学与学习支持工具</span>
+              </div>
+            </div>
+
+            <div class="poster-grid">
+              <div class="poster-card wide">
+                <span class="label">真实场景</span>
+                <p class="value" id="posterScene">请在左侧填写你的真实场景。</p>
+              </div>
+
+              <div class="poster-card wide">
+                <span class="label">我现在最卡的问题</span>
+                <p class="value" id="posterPain">请在左侧填写你最卡的一个问题。</p>
+              </div>
+
+              <div class="poster-card">
+                <span class="label">这周最想先做出</span>
+                <p class="value" id="posterPrototype">请填写一个最小版本。</p>
+              </div>
+
+              <div class="poster-card">
+                <span class="label">我想招募的搭子</span>
+                <p class="value" id="posterSupport">请填写你最需要什么样的搭子。</p>
+              </div>
+            </div>
+
+            <div class="poster-bottom">
+              <div class="note">
+                适合第一轮试运行的题目，应该足够真、足够小、足够清楚。<br />
+                海报可以直接发群，用来找队友、认领需求、说明项目方向。
+              </div>
+              <div class="contact" id="posterContact">联系方式待填写</div>
+            </div>
+
+            <div class="poster-footer">
+              <span>关键词：真实需求 · 三赛道组队 · 一周 demo</span>
+              <span>生成时间：<span id="posterDate"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>怎么用这张海报</h2>
+          <p class="poster-tips">
+            1. 老师先填几个关键问题。<br />
+            2. 右侧自动生成需求海报。<br />
+            3. 直接下载成 <code>SVG</code>，发群找队友。<br />
+            4. 组队时，先围绕这张海报确认赛道、问题和最小目标。
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const fields = {
+      name: document.getElementById("name"),
+      role: document.getElementById("role"),
+      track: document.getElementById("track"),
+      scene: document.getElementById("scene"),
+      pain: document.getElementById("pain"),
+      prototype: document.getElementById("prototype"),
+      support: document.getElementById("support"),
+      contact: document.getElementById("contact")
+    };
+
+    const poster = {
+      headline: document.getElementById("posterHeadline"),
+      name: document.getElementById("posterName"),
+      role: document.getElementById("posterRole"),
+      track: document.getElementById("posterTrack"),
+      scene: document.getElementById("posterScene"),
+      pain: document.getElementById("posterPain"),
+      prototype: document.getElementById("posterPrototype"),
+      support: document.getElementById("posterSupport"),
+      contact: document.getElementById("posterContact"),
+      date: document.getElementById("posterDate")
+    };
+
+    const status = document.getElementById("status");
+    const posterCanvas = document.getElementById("posterCanvas");
+
+    function todayText() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}.${m}.${day}`;
+    }
+
+    function setStatus(text) {
+      status.textContent = text;
+      if (!text) return;
+      window.clearTimeout(setStatus.timer);
+      setStatus.timer = window.setTimeout(() => {
+        status.textContent = "";
+      }, 2800);
+    }
+
+    function v(value, fallback) {
+      return value && value.trim() ? value.trim() : fallback;
+    }
+
+    function updatePoster() {
+      const name = v(fields.name.value, "未填写姓名");
+      const role = v(fields.role.value, "未填写身份");
+      const track = v(fields.track.value, "未选择赛道");
+      const scene = v(fields.scene.value, "请在左侧填写你的真实场景。");
+      const pain = v(fields.pain.value, "请在左侧填写你最卡的一个问题。");
+      const prototype = v(fields.prototype.value, "请填写一个最小版本。");
+      const support = v(fields.support.value, "请填写你最需要什么样的搭子。");
+      const contact = v(fields.contact.value, "联系方式待填写");
+
+      poster.headline.textContent = `${name} 想把一个真实教育问题，先做成一个可试用的小原型。`;
+      poster.name.textContent = name;
+      poster.role.textContent = role;
+      poster.track.textContent = track;
+      poster.scene.textContent = scene;
+      poster.pain.textContent = pain;
+      poster.prototype.textContent = prototype;
+      poster.support.textContent = support;
+      poster.contact.textContent = contact;
+      poster.date.textContent = todayText();
+    }
+
+    function escapeXml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function textToTspans(text, x, startY, lineHeight, maxCharsPerLine) {
+      const raw = (text || "").split("\n").flatMap(part => {
+        const lines = [];
+        let current = "";
+        for (const char of part) {
+          current += char;
+          if (current.length >= maxCharsPerLine) {
+            lines.push(current);
+            current = "";
+          }
+        }
+        if (current) lines.push(current);
+        if (!lines.length) lines.push("");
+        return lines;
+      });
+      return raw.map((line, index) => {
+        const dy = index === 0 ? 0 : lineHeight;
+        return `<tspan x="${x}" dy="${dy}">${escapeXml(line)}</tspan>`;
+      }).join("");
+    }
+
+    function buildSvg() {
+      const name = v(fields.name.value, "未填写姓名");
+      const role = v(fields.role.value, "未填写身份");
+      const track = v(fields.track.value, "未选择赛道");
+      const scene = v(fields.scene.value, "请在左侧填写你的真实场景。");
+      const pain = v(fields.pain.value, "请在左侧填写你最卡的一个问题。");
+      const prototype = v(fields.prototype.value, "请填写一个最小版本。");
+      const support = v(fields.support.value, "请填写你最需要什么样的搭子。");
+      const contact = v(fields.contact.value, "联系方式待填写");
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffefb"/>
+      <stop offset="100%" stop-color="#fbf4e8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="#f6f2ea"/>
+  <circle cx="1050" cy="120" r="170" fill="#c95a32" opacity="0.14"/>
+  <circle cx="120" cy="1380" r="150" fill="#214c3d" opacity="0.12"/>
+  <rect x="50" y="50" width="1100" height="1400" rx="34" fill="url(#bg)" stroke="#ddd2bf" stroke-width="2"/>
+
+  <text x="90" y="108" font-size="24" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">流浪教研二周年教育AI黑客松</text>
+  <rect x="900" y="76" width="180" height="44" rx="22" fill="#f7ddd2"/>
+  <text x="990" y="105" text-anchor="middle" font-size="22" font-weight="700" fill="#c95a32" font-family="PingFang SC, Microsoft YaHei, sans-serif">第一轮试运行</text>
+
+  <text x="90" y="180" font-size="48" font-weight="700" fill="#1f1f1f" font-family="PingFang SC, Microsoft YaHei, sans-serif">${escapeXml(name)} 想把一个真实教育问题，</text>
+  <text x="90" y="240" font-size="48" font-weight="700" fill="#1f1f1f" font-family="PingFang SC, Microsoft YaHei, sans-serif">先做成一个可试用的小原型。</text>
+
+  <rect x="90" y="280" width="190" height="48" rx="24" fill="#ebf3ee"/>
+  <rect x="300" y="280" width="240" height="48" rx="24" fill="#ebf3ee"/>
+  <rect x="560" y="280" width="420" height="48" rx="24" fill="#ebf3ee"/>
+  <text x="185" y="311" text-anchor="middle" font-size="24" fill="#56615d" font-family="PingFang SC, Microsoft YaHei, sans-serif">${escapeXml(name)}</text>
+  <text x="420" y="311" text-anchor="middle" font-size="24" fill="#56615d" font-family="PingFang SC, Microsoft YaHei, sans-serif">${escapeXml(role)}</text>
+  <text x="770" y="311" text-anchor="middle" font-size="24" fill="#56615d" font-family="PingFang SC, Microsoft YaHei, sans-serif">${escapeXml(track)}</text>
+
+  <rect x="90" y="370" width="1020" height="220" rx="24" fill="#ffffff" fill-opacity="0.85" stroke="#ddd2bf"/>
+  <text x="120" y="420" font-size="22" font-weight="700" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">真实场景</text>
+  <text x="120" y="468" font-size="30" fill="#1f1f1f" font-family="PingFang SC, Microsoft YaHei, sans-serif">${textToTspans(scene, 120, 468, 42, 28)}</text>
+
+  <rect x="90" y="620" width="1020" height="220" rx="24" fill="#ffffff" fill-opacity="0.85" stroke="#ddd2bf"/>
+  <text x="120" y="670" font-size="22" font-weight="700" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">我现在最卡的问题</text>
+  <text x="120" y="718" font-size="30" fill="#1f1f1f" font-family="PingFang SC, Microsoft YaHei, sans-serif">${textToTspans(pain, 120, 718, 42, 28)}</text>
+
+  <rect x="90" y="870" width="495" height="260" rx="24" fill="#ffffff" fill-opacity="0.85" stroke="#ddd2bf"/>
+  <rect x="615" y="870" width="495" height="260" rx="24" fill="#ffffff" fill-opacity="0.85" stroke="#ddd2bf"/>
+  <text x="120" y="920" font-size="22" font-weight="700" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">这周最想先做出</text>
+  <text x="120" y="968" font-size="28" fill="#1f1f1f" font-family="PingFang SC, Microsoft YaHei, sans-serif">${textToTspans(prototype, 120, 968, 38, 16)}</text>
+  <text x="645" y="920" font-size="22" font-weight="700" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">我想招募的搭子</text>
+  <text x="645" y="968" font-size="28" fill="#1f1f1f" font-family="PingFang SC, Microsoft YaHei, sans-serif">${textToTspans(support, 645, 968, 38, 16)}</text>
+
+  <text x="90" y="1215" font-size="22" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">适合第一轮试运行的题目，应该足够真、足够小、足够清楚。</text>
+  <text x="90" y="1252" font-size="22" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">海报可以直接发群，用来找队友、认领需求、说明项目方向。</text>
+
+  <text x="1110" y="1248" text-anchor="end" font-size="28" font-weight="700" fill="#214c3d" font-family="PingFang SC, Microsoft YaHei, sans-serif">${escapeXml(contact)}</text>
+
+  <line x1="90" y1="1310" x2="1110" y2="1310" stroke="#ddd2bf" stroke-width="2"/>
+  <text x="90" y="1350" font-size="20" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">关键词：真实需求 · 三赛道组队 · 一周 demo</text>
+  <text x="1110" y="1350" text-anchor="end" font-size="20" fill="#6b655c" font-family="PingFang SC, Microsoft YaHei, sans-serif">生成时间：${todayText()}</text>
+</svg>`;
+    }
+
+    function downloadSvg() {
+      const svg = buildSvg();
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName = (fields.name.value || "老师需求").trim().replace(/[\\/:*?"<>|]/g, "_");
+      link.href = url;
+      link.download = `${safeName}-黑客松需求海报.svg`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setStatus("海报已下载为 SVG。");
+    }
+
+    function copySummary() {
+      const summary = [
+        `【黑客松需求海报】`,
+        `我是谁：${v(fields.name.value, "未填写姓名")}｜${v(fields.role.value, "未填写身份")}`,
+        `赛道：${v(fields.track.value, "未选择赛道")}`,
+        `真实场景：${v(fields.scene.value, "未填写")}`,
+        `最卡问题：${v(fields.pain.value, "未填写")}`,
+        `这周最想先做出：${v(fields.prototype.value, "未填写")}`,
+        `想招募的搭子：${v(fields.support.value, "未填写")}`,
+        `联系方式：${v(fields.contact.value, "未填写")}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(summary).then(() => {
+        setStatus("海报文字已复制。");
+      }).catch(() => {
+        setStatus("复制失败，请手动复制。");
+      });
+    }
+
+    function resetForm() {
+      Object.values(fields).forEach(field => {
+        if (field.tagName === "SELECT") {
+          field.selectedIndex = 0;
+        } else {
+          field.value = "";
+        }
+      });
+      fields.track.value = "C 赛道｜教学与学习支持工具";
+      updatePoster();
+      setStatus("已清空。");
+    }
+
+    Object.values(fields).forEach(field => {
+      field.addEventListener("input", updatePoster);
+      field.addEventListener("change", updatePoster);
+    });
+
+    document.getElementById("downloadSvgBtn").addEventListener("click", downloadSvg);
+    document.getElementById("copyTextBtn").addEventListener("click", copySummary);
+    document.getElementById("resetBtn").addEventListener("click", resetForm);
+
+    updatePoster();
+    poster.date.textContent = todayText();
+  </script>
+</body>
+</html>
